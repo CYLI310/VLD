@@ -66,8 +66,8 @@ window.SITE = {
       url: "https://cs50.harvard.edu/x/",
       approved: "2026-09-07",   // TODO change to the date your teacher approved it, if different
       status: "active",
-      progress: 45,             // TODO adjust if you're further along than I guessed
-      progressNote: "Week 4 of 10 — memory, pointers and hexadecimal",
+      progress: 50,             // TODO adjust if you're further along than I guessed
+      progressNote: "Week 4 of 10 — memory, pointers and strings in C",
       why: "I had multiple things I wanted to work on, including preparing for the SAT, but I chose to improve my computer science skills."
       // completed: "2027-01-15",   <- add this line when you finish
     }
@@ -168,6 +168,18 @@ window.SITE = {
       teacherScore: null,  // fill in after checking ManageBac
       teacherNote: "",
       nextTime: "I will keep the same pace as today, as it is actually beneficial."
+    },
+    {
+      week: 11,
+      date: "2026-11-09",
+      course: "CS50: Introduction to Computer Science",
+      workedOn: "I watched the video about how strings, as a non-primitive data type, are stored in code. I also started learning about comparing string characters.",
+      challenge: "Understanding and remembering the abbreviations used in the code, and making the website more interactive.",
+      score: null,         // TODO add your self-score — 100, 89, 79 or 69
+      scoreWhy: "The learning was good and I learned a lot about how strings work in C compared with the languages I already knew, like Java and Python. There is also actual progress on the website.",
+      teacherScore: null,  // fill in after checking ManageBac
+      teacherNote: "",
+      nextTime: "I will watch the video for longer, as this time it was mainly about doing the website."
     }
   ],
 

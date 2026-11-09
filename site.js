@@ -333,6 +333,8 @@
       h += '<label for="course-filter">Course</label><select id="course-filter"><option value="">All courses</option>' +
         courseNames.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + "</option>"; }).join("") + "</select>";
     }
+    h += '<label for="entry-search">Search</label>';
+    h += '<input type="search" id="entry-search" placeholder="Search entries\u2026" autocomplete="off">';
     h += '<div class="spacer"></div>';
     h += '<button class="btn" id="copy-template" type="button">Copy a blank entry</button>';
     h += "</div>";
@@ -350,6 +352,7 @@
       h += '<div class="empty"><h3>No entries yet</h3><p>Write your first one after your first session. Use the “Copy a blank entry” button above and paste it into the <code>journal</code> list in <code>data.js</code>.</p></div>';
     } else {
       h += '<div class="entries">' + journal.map(entryCard).join("") + "</div>";
+      h += '<div class="empty" id="no-matches" hidden><h3>Nothing matches that</h3><p>No entry contains those words. Try a shorter search, or clear the box to see all of them again.</p></div>';
     }
 
     h += '<details class="card no-print" id="template-box" style="margin-top:32px"><summary>Blank entry template</summary>' +
@@ -359,12 +362,71 @@
     app.innerHTML = h;
 
     var sel = document.getElementById("course-filter");
-    if (sel) {
-      sel.addEventListener("change", function () {
-        var v = sel.value;
-        Array.prototype.forEach.call(document.querySelectorAll(".entry"), function (el) {
-          el.hidden = !!v && el.getAttribute("data-course") !== v;
-        });
+    var search = document.getElementById("entry-search");
+    var noMatches = document.getElementById("no-matches");
+    var entryEls = Array.prototype.slice.call(document.querySelectorAll(".entry"));
+
+    // Strip any <mark> wrappers a previous search left behind.
+    function clearMarks(root) {
+      Array.prototype.forEach.call(root.querySelectorAll("mark.hit"), function (m) {
+        m.parentNode.replaceChild(document.createTextNode(m.textContent), m);
+      });
+      root.normalize();
+    }
+
+    // Wrap every occurrence of `q` in <mark>, walking text nodes only so
+    // the surrounding markup is never damaged.
+    function markMatches(root, q) {
+      if (!q) return;
+      var rx = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+      var nodes = [], n;
+      while ((n = walker.nextNode())) {
+        rx.lastIndex = 0;
+        if (n.nodeValue && rx.test(n.nodeValue)) nodes.push(n);
+      }
+      nodes.forEach(function (node) {
+        var frag = document.createDocumentFragment();
+        var last = 0, m;
+        rx.lastIndex = 0;
+        while ((m = rx.exec(node.nodeValue))) {
+          if (m[0].length === 0) { rx.lastIndex++; continue; }
+          if (m.index > last) frag.appendChild(document.createTextNode(node.nodeValue.slice(last, m.index)));
+          var mk = document.createElement("mark");
+          mk.className = "hit";
+          mk.textContent = m[0];
+          frag.appendChild(mk);
+          last = m.index + m[0].length;
+        }
+        if (!last) return;
+        if (last < node.nodeValue.length) frag.appendChild(document.createTextNode(node.nodeValue.slice(last)));
+        node.parentNode.replaceChild(frag, node);
+      });
+    }
+
+    function applyFilters() {
+      var q = search ? search.value.trim() : "";
+      var course = sel ? sel.value : "";
+      var shown = 0;
+      entryEls.forEach(function (el) {
+        clearMarks(el);
+        var okCourse = !course || el.getAttribute("data-course") === course;
+        var okText = !q || el.textContent.toLowerCase().indexOf(q.toLowerCase()) >= 0;
+        el.hidden = !(okCourse && okText);
+        if (!el.hidden) {
+          shown++;
+          el.classList.add("in");   // never leave a filtered-in card mid-reveal
+          if (q) markMatches(el, q);
+        }
+      });
+      if (noMatches) noMatches.hidden = shown > 0;
+    }
+
+    if (sel) sel.addEventListener("change", applyFilters);
+    if (search) {
+      search.addEventListener("input", applyFilters);
+      search.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") { search.value = ""; applyFilters(); }
       });
     }
 
@@ -487,7 +549,135 @@
     });
   }
 
+  /* ---------- motion & interactivity -------------------------------------- */
+  // Runs after the page has been built. Everything here degrades safely:
+  // if IntersectionObserver is missing, or the visitor asks for reduced
+  // motion, blocks are simply shown straight away.
+  function enhance() {
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* reading-progress bar along the very top of the window */
+    var prog = document.createElement("div");
+    prog.id = "read-progress";
+    document.body.appendChild(prog);
+
+    /* back-to-top button, revealed once you have scrolled a little */
+    var toTop = document.createElement("button");
+    toTop.id = "to-top";
+    toTop.className = "btn";
+    toTop.type = "button";
+    toTop.title = "Back to top";
+    toTop.setAttribute("aria-label", "Back to top");
+    toTop.innerHTML = "\u2191";
+    toTop.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    });
+    document.body.appendChild(toTop);
+
+    var ticking = false;
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function () {
+        var max = document.documentElement.scrollHeight - window.innerHeight;
+        var y = window.scrollY || window.pageYOffset || 0;
+        prog.style.width = (max > 0 ? Math.min(100, (y / max) * 100) : 0) + "%";
+        if (y > 400) toTop.classList.add("show"); else toTop.classList.remove("show");
+        ticking = false;
+      });
+      // If frames are paused (hidden or background tab) the callback above
+      // never runs, so release the latch on a timer instead of locking the
+      // handler out for the rest of the page's life.
+      window.setTimeout(function () { ticking = false; }, 250);
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    onScroll();
+
+    /* progress bars start empty and fill when their card appears */
+    var bars = Array.prototype.slice.call(document.querySelectorAll(".bar > span"));
+    bars.forEach(function (b) {
+      b.setAttribute("data-target", b.style.width || "0%");
+      if (!reduce) b.style.width = "0%";
+    });
+    function fillBars(root) {
+      Array.prototype.forEach.call(root.querySelectorAll(".bar > span"), function (b) {
+        b.style.width = b.getAttribute("data-target") || b.style.width;
+      });
+    }
+
+    /* stat tiles count up from zero, but only for plain whole numbers --
+       tiles showing "—" or "1 / 1" are left exactly as they are */
+    function countUp(el) {
+      var raw = el.textContent.trim();
+      var target = parseInt(raw, 10);
+      if (isNaN(target) || String(target) !== raw) return;
+      var dur = 650, started = null, done = false;
+      function finish() {
+        if (done) return;
+        done = true;
+        el.textContent = String(target);
+      }
+      el.textContent = "0";
+      function step(ts) {
+        if (done) return;
+        if (started === null) started = ts;
+        var t = Math.min(1, (ts - started) / dur);
+        el.textContent = String(Math.round(target * (1 - Math.pow(1 - t, 3))));
+        if (t < 1) window.requestAnimationFrame(step); else done = true;
+      }
+      window.requestAnimationFrame(step);
+      // Backstop: animation frames are paused in background tabs, so make
+      // sure the real figure lands even if the animation never runs.
+      window.setTimeout(finish, dur + 500);
+    }
+
+    /* pick the blocks worth revealing, dropping any nested inside another */
+    var REVEAL_SEL = "main#app .card, main#app .empty, main#app .page-head, " +
+                     "main#app .hero, main#app .timeline li, main#app blockquote.motto";
+    var all = Array.prototype.slice.call(document.querySelectorAll(REVEAL_SEL));
+    var targets = all.filter(function (el) {
+      return !all.some(function (other) { return other !== el && other.contains(el); });
+    });
+
+    function show(el) {
+      el.classList.add("in");
+      fillBars(el);
+      Array.prototype.forEach.call(el.querySelectorAll(".stat .n, .n"), countUp);
+    }
+
+    if (reduce || !("IntersectionObserver" in window)) {
+      targets.forEach(function (el) { el.classList.add("reveal", "in"); });
+      bars.forEach(function (b) { b.style.width = b.getAttribute("data-target") || b.style.width; });
+      return;
+    }
+
+    targets.forEach(function (el, i) {
+      el.classList.add("reveal");
+      el.style.transitionDelay = (Math.min(i, 5) * 45) + "ms";
+    });
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        show(e.target);
+        io.unobserve(e.target);
+      });
+    }, { rootMargin: "0px 0px -6% 0px", threshold: 0.04 });
+
+    targets.forEach(function (el) { io.observe(el); });
+
+    // Failsafe: these blocks start invisible, so if the observer never
+    // reports anything (a browser quirk, a prerendered tab) show them all
+    // rather than leaving the visitor staring at a blank page.
+    window.setTimeout(function () {
+      if (document.querySelector("main#app .reveal.in")) return;
+      targets.forEach(show);
+    }, 1500);
+  }
+
   /* ---------- go --------------------------------------------------------- */
   renderChrome();
   ({ home: renderHome, "course-log": renderCourseLog, journal: renderJournal, bio: renderBio, evidence: renderEvidence }[page] || renderHome)();
+  enhance();
 })();

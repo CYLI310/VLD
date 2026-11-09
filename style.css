@@ -484,3 +484,150 @@ blockquote.motto footer::before { content: "— "; }
   details { open: true; }
   details > summary { display: none; }
 }
+
+/* =====================================================================
+   MOTION & INTERACTIVITY
+   Added so the site feels alive without getting in the way of reading.
+   Everything here is switched off for visitors who ask their system for
+   reduced motion (see the block at the very bottom of this file).
+   ===================================================================== */
+
+/* ---------- scroll reveal ------------------------------------------- */
+/* JS adds .reveal to blocks, then .in when they scroll into view.
+   The classes are only ever added by JS, so if JS is unavailable the
+   content simply renders normally instead of staying invisible. */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+}
+.reveal.in {
+  opacity: 1;
+  transform: none;
+  transition: opacity .55s cubic-bezier(.22, .61, .36, 1),
+              transform .55s cubic-bezier(.22, .61, .36, 1);
+}
+
+/* ---------- hover lift ---------------------------------------------- */
+.card {
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+main#app .card:not(.stat):not(.soft):hover {
+  transform: translateY(-3px);
+  box-shadow: 0 2px 4px rgba(30, 25, 15, .06), 0 18px 40px -20px rgba(30, 25, 15, .38);
+}
+@media (prefers-color-scheme: dark) {
+  main#app .card:not(.stat):not(.soft):hover {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .5), 0 18px 40px -20px rgba(0, 0, 0, .85);
+  }
+}
+.section-links .card:hover { border-color: var(--accent); }
+.section-links .t::after { transition: transform .22s ease; }
+.section-links .card:hover .t::after { transform: translateX(5px); }
+
+.stat { transition: border-color .22s ease; }
+.stat:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+
+/* ---------- nav ------------------------------------------------------ */
+nav.primary a { transition: background .18s ease, color .18s ease; }
+
+/* ---------- score badge --------------------------------------------- */
+.score { transition: transform .18s ease; }
+.entry-head:hover .score { transform: scale(1.06); }
+
+/* ---------- reading progress bar ------------------------------------ */
+#read-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: var(--accent);
+  z-index: 60;
+  transition: width .1s linear;
+  pointer-events: none;
+}
+
+/* ---------- back to top --------------------------------------------- */
+#to-top {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 50;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 1.1rem;
+  line-height: 1;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: opacity .25s ease, transform .25s ease, visibility .25s;
+  box-shadow: var(--shadow);
+}
+#to-top.show { opacity: 1; visibility: visible; transform: none; }
+
+/* ---------- journal search ------------------------------------------ */
+.toolbar input[type="search"] {
+  font: inherit;
+  font-size: .92rem;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  min-width: 200px;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.toolbar input[type="search"]:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.toolbar select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+#no-matches { margin-top: 20px; }
+
+/* mark the words a search matched inside an entry */
+mark.hit {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+/* ---------- details chevron ----------------------------------------- */
+details.card > summary::after { transition: transform .2s ease; }
+
+/* ---------- keyboard focus ------------------------------------------ */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ---------- respect reduced-motion ---------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal, .reveal.in { opacity: 1; transform: none; transition: none; }
+  main#app .card:not(.stat):not(.soft):hover { transform: none; }
+  .entry-head:hover .score { transform: none; }
+  .section-links .card:hover .t::after { transform: none; }
+  #read-progress { transition: none; }
+  #to-top { transition: none; }
+  * { animation-duration: .001ms !important; animation-iteration-count: 1 !important; }
+}
+
+/* ---------- print: never hide revealed content ---------------------- */
+@media print {
+  .reveal, .reveal.in { opacity: 1 !important; transform: none !important; }
+  #read-progress, #to-top { display: none !important; }
+  mark.hit { background: none; }
+}
