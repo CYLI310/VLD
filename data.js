@@ -224,6 +224,15 @@ window.SITE = {
       file: "",
       url: "https://cyli310.github.io/VLD/",
       caption: "Built and deployed the VLD progress site myself, including getting it to redeploy on every push."
+    },
+    {
+      title: "CS50 final project: a machine learning program in Python",
+      type: "project",
+      date: "2026-11-23",
+      course: "CS50: Introduction to Computer Science",
+      file: "",
+      url: "",              // TODO paste the repo or demo link once it exists
+      caption: "In progress. Topic chosen in week 8 and finalised in week 10; coding starts once I finish the Python videos. The plan is a small program that trains on a dataset and makes a prediction from it."
     }
   ]
 };

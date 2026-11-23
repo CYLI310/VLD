@@ -465,8 +465,47 @@ blockquote.motto footer::before { content: "— "; }
   overflow: hidden;
 }
 .ev .thumb img { width: 100%; height: 100%; object-fit: cover; }
-.ev .thumb.placeholder { display: grid; place-items: center; color: var(--muted); font-size: 2rem; text-decoration: none; }
-.ev .thumb.placeholder span { font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; margin-top: 6px; }
+/* Generated ASCII panel used when an evidence item has no picture. */
+.ev .thumb.placeholder {
+  position: relative;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.ev .thumb.placeholder pre.ascii {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: hidden;
+  color: var(--accent);
+  opacity: .34;
+  font-size: 11px;
+  line-height: 1.02;
+  letter-spacing: .5px;
+  white-space: pre;
+  user-select: none;
+  transition: opacity .25s ease, transform .35s ease;
+}
+.ev:hover .thumb.placeholder pre.ascii { opacity: .5; transform: scale(1.04); }
+.ev .thumb-label {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
 .ev .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .ev .body h3 { font-size: 1.05rem; margin: 0; }
 .ev .meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: .82rem; color: var(--muted); }

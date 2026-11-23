@@ -498,7 +498,57 @@
   }
 
   function isImage(path) { return /\.(png|jpe?g|gif|webp|svg|avif)$/i.test(String(path || "")); }
-  var TYPE_ICON = { certificate: "🎓", screenshot: "🖼", project: "🛠" };
+  /* ---- generated ASCII thumbnails --------------------------------------
+     Evidence items without a picture get a small ASCII panel instead of an
+     icon. The pattern is derived from the item's own title, so every card
+     looks different but they all belong to the same family as the page
+     background. Three motifs keep the types visually distinct. */
+  var THUMB_RAMP = ".:-=+*o#%@";
+  var THUMB_MOTIF = { certificate: 0, screenshot: 1, project: 2 };
+
+  function hashStr(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function asciiThumb(seed, type) {
+    var h = hashStr(String(seed || "") + "|" + String(type || ""));
+    var phase = ((h & 0xff) / 255) * Math.PI * 2;
+    var fa = (((h >> 8) & 0xff) / 255) * 0.42 + 0.16;
+    var fb = (((h >> 16) & 0xff) / 255) * 0.42 + 0.16;
+    var motif = THUMB_MOTIF.hasOwnProperty(type) ? THUMB_MOTIF[type] : (h >>> 24) % 3;
+
+    var COLS = 30, ROWS = 11, out = "";
+    for (var y = 0; y < ROWS; y++) {
+      for (var x = 0; x < COLS; x++) {
+        var nx = x - COLS / 2;
+        var ny = (y - ROWS / 2) * 2.1;          // cells are taller than wide
+        var v;
+        if (motif === 0) {                       // rings, like a seal
+          v = Math.sin(Math.sqrt(nx * nx + ny * ny) * fa + phase);
+        } else if (motif === 1) {                // soft horizontal scanlines
+          v = (Math.sin(ny * fa + phase) * 1.3 + Math.sin(nx * fb * 0.4)) / 2.3;
+        } else {                                 // diagonal weave
+          v = (Math.sin((nx + ny) * fa + phase) + Math.cos((nx - ny) * fb)) / 2;
+        }
+        var t = (v + 1) / 2;                     // 0..1
+        out += t < 0.45 ? " " : THUMB_RAMP.charAt(
+          Math.min(THUMB_RAMP.length - 1, Math.floor(((t - 0.45) / 0.55) * THUMB_RAMP.length))
+        );
+      }
+      out += "\n";
+    }
+    return out;
+  }
+
+  function thumbInner(it, type, label) {
+    return '<pre class="ascii" aria-hidden="true">' + esc(asciiThumb(it.title || label, type)) +
+      '</pre><span class="thumb-label">' + esc(label) + "</span>";
+  }
 
   function renderEvidence() {
     var h = '<div class="page-head"><div class="kicker">Evidence</div><h1>Proof of what I finished</h1>' +
@@ -514,14 +564,13 @@
     evidence.forEach(function (it, i) {
       var link = it.file || it.url || "";
       var type = String(it.type || "").toLowerCase();
-      var icon = TYPE_ICON[type] || "📎";
       h += '<article class="card ev">';
       if (it.file && isImage(it.file)) {
         h += '<a class="thumb" href="' + esc(it.file) + '" target="_blank" rel="noopener"><img src="' + esc(it.file) + '" alt="' + esc(it.title) + '" data-ev="' + i + '" loading="lazy"></a>';
       } else if (link) {
-        h += '<a class="thumb placeholder" href="' + esc(link) + '" target="_blank" rel="noopener"><div>' + icon + "<div><span>" + esc(type || "file") + "</span></div></div></a>";
+        h += '<a class="thumb placeholder" href="' + esc(link) + '" target="_blank" rel="noopener">' + thumbInner(it, type, type || "file") + "</a>";
       } else {
-        h += '<div class="thumb placeholder"><div>' + icon + "<div><span>" + esc(type || "item") + "</span></div></div></div>";
+        h += '<div class="thumb placeholder">' + thumbInner(it, type, type || "item") + "</div>";
       }
       h += '<div class="body">';
       h += '<div class="meta">' + (type ? '<span class="pill">' + esc(type) + "</span>" : "") + (it.date ? "<span>" + fmtDate(it.date) + "</span>" : "") + "</div>";
@@ -542,7 +591,8 @@
         note.className = "missing";
         note.textContent = "File not found: " + img.getAttribute("src") + " — check the path in data.js";
         a.classList.add("placeholder");
-        a.innerHTML = "<div>❓<div><span>missing file</span></div></div>";
+        a.innerHTML = '<pre class="ascii" aria-hidden="true">' + esc(asciiThumb(img.getAttribute("src"), "")) +
+          '</pre><span class="thumb-label">missing file</span>';
         card.querySelector(".body").appendChild(note);
       });
     });
@@ -625,7 +675,16 @@
       el.style.setProperty("--d", (Math.min(i, 8) * 55) + "ms");
     });
 
-    if (!reduce) document.documentElement.classList.add("vld-anim");
+    if (!reduce) {
+      document.documentElement.classList.add("vld-anim");
+      // Hard guarantee: the entrance keyframe holds an invisible first frame
+      // during its stagger delay, so if the frame loop ever stalls that state
+      // could stick. Dropping the class once the animation is long finished
+      // returns every block to its ordinary, visible style no matter what.
+      window.setTimeout(function () {
+        document.documentElement.classList.remove("vld-anim");
+      }, 2500);
+    }
 
     Array.prototype.forEach.call(document.querySelectorAll(".stat .n"), countUp);
   }
