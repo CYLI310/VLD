@@ -415,7 +415,6 @@
         el.hidden = !(okCourse && okText);
         if (!el.hidden) {
           shown++;
-          el.classList.add("in");   // never leave a filtered-in card mid-reveal
           if (q) markMatches(el, q);
         }
       });
@@ -551,8 +550,8 @@
 
   /* ---------- motion & interactivity -------------------------------------- */
   // Runs after the page has been built. Everything here degrades safely:
-  // if IntersectionObserver is missing, or the visitor asks for reduced
-  // motion, blocks are simply shown straight away.
+  // the entrance animation lives in a keyframe whose resting state is
+  // visible, so content is never left hidden if animation does not run.
   function enhance() {
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -594,86 +593,41 @@
     window.addEventListener("resize", onScroll, { passive: true });
     onScroll();
 
-    /* progress bars start empty and fill when their card appears */
-    var bars = Array.prototype.slice.call(document.querySelectorAll(".bar > span"));
-    bars.forEach(function (b) {
-      b.setAttribute("data-target", b.style.width || "0%");
-      if (!reduce) b.style.width = "0%";
-    });
-    function fillBars(root) {
-      Array.prototype.forEach.call(root.querySelectorAll(".bar > span"), function (b) {
-        b.style.width = b.getAttribute("data-target") || b.style.width;
-      });
-    }
-
-    /* stat tiles count up from zero, but only for plain whole numbers --
-       tiles showing "—" or "1 / 1" are left exactly as they are */
+    /* Stat tiles count up. The real figure is only replaced once the first
+       animation frame actually arrives, so if frames never run (background
+       tab, stalled compositor) the true number simply stays on screen. */
     function countUp(el) {
       var raw = el.textContent.trim();
       var target = parseInt(raw, 10);
-      if (isNaN(target) || String(target) !== raw) return;
-      var dur = 650, started = null, done = false;
-      function finish() {
-        if (done) return;
-        done = true;
-        el.textContent = String(target);
-      }
-      el.textContent = "0";
-      function step(ts) {
-        if (done) return;
+      if (isNaN(target) || String(target) !== raw) return;   // skip "—", "1 / 1"
+      if (reduce) return;
+      var dur = 650, started = null;
+      window.requestAnimationFrame(function step(ts) {
         if (started === null) started = ts;
         var t = Math.min(1, (ts - started) / dur);
         el.textContent = String(Math.round(target * (1 - Math.pow(1 - t, 3))));
-        if (t < 1) window.requestAnimationFrame(step); else done = true;
-      }
-      window.requestAnimationFrame(step);
-      // Backstop: animation frames are paused in background tabs, so make
-      // sure the real figure lands even if the animation never runs.
-      window.setTimeout(finish, dur + 500);
+        if (t < 1) window.requestAnimationFrame(step);
+        else el.textContent = String(target);
+      });
     }
 
-    /* pick the blocks worth revealing, dropping any nested inside another */
+    /* Mark blocks for the entrance animation and give them a small stagger.
+       The hiding lives entirely in a keyframe, so nothing here can leave
+       content invisible -- the worst case is no animation at all. */
     var REVEAL_SEL = "main#app .card, main#app .empty, main#app .page-head, " +
                      "main#app .hero, main#app .timeline li, main#app blockquote.motto";
     var all = Array.prototype.slice.call(document.querySelectorAll(REVEAL_SEL));
     var targets = all.filter(function (el) {
       return !all.some(function (other) { return other !== el && other.contains(el); });
     });
-
-    function show(el) {
-      el.classList.add("in");
-      fillBars(el);
-      Array.prototype.forEach.call(el.querySelectorAll(".stat .n, .n"), countUp);
-    }
-
-    if (reduce || !("IntersectionObserver" in window)) {
-      targets.forEach(function (el) { el.classList.add("reveal", "in"); });
-      bars.forEach(function (b) { b.style.width = b.getAttribute("data-target") || b.style.width; });
-      return;
-    }
-
     targets.forEach(function (el, i) {
       el.classList.add("reveal");
-      el.style.transitionDelay = (Math.min(i, 5) * 45) + "ms";
+      el.style.setProperty("--d", (Math.min(i, 8) * 55) + "ms");
     });
 
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        show(e.target);
-        io.unobserve(e.target);
-      });
-    }, { rootMargin: "0px 0px -6% 0px", threshold: 0.04 });
+    if (!reduce) document.documentElement.classList.add("vld-anim");
 
-    targets.forEach(function (el) { io.observe(el); });
-
-    // Failsafe: these blocks start invisible, so if the observer never
-    // reports anything (a browser quirk, a prerendered tab) show them all
-    // rather than leaving the visitor staring at a blank page.
-    window.setTimeout(function () {
-      if (document.querySelector("main#app .reveal.in")) return;
-      targets.forEach(show);
-    }, 1500);
+    Array.prototype.forEach.call(document.querySelectorAll(".stat .n"), countUp);
   }
 
   /* ---------- go --------------------------------------------------------- */
