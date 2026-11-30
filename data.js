@@ -66,8 +66,8 @@ window.SITE = {
       url: "https://cs50.harvard.edu/x/",
       approved: "2026-09-07",   // TODO change to the date your teacher approved it, if different
       status: "active",
-      progress: 60,             // TODO adjust if you're further along than I guessed
-      progressNote: "Week 6 of 10 — finished C, started Python",
+      progress: 65,             // TODO adjust if you're further along than I guessed
+      progressNote: "Week 6 of 10 — finishing Python, SQL next",
       why: "I had multiple things I wanted to work on, including preparing for the SAT, but I chose to improve my computer science skills."
       // completed: "2027-01-15",   <- add this line when you finish
     }
@@ -192,6 +192,18 @@ window.SITE = {
       teacherScore: null,  // fill in after checking ManageBac
       teacherNote: "",
       nextTime: "I will keep watching the videos and allocate half the time next session to start coding my final project."
+    },
+    {
+      week: 14,
+      date: "2026-11-30",
+      course: "CS50: Introduction to Computer Science",
+      workedOn: "I looked through past final projects from previous students of the course and broadly decided what to start coding for my own CS50 final project. I also watched the video on data types and the comparison between Python and C, and updated my VLD website.",
+      challenge: "The hardest part right now is brainstorming the final project, and working out how the data structure and the code structure will actually fit together in it.",
+      score: null,         // TODO add your self-score — 100, 89, 79 or 69
+      scoreWhy: "The learning was good and I learned a lot about the perks of Python and the syntactic differences between it and C.",
+      teacherScore: null,  // fill in after checking ManageBac
+      teacherNote: "",
+      nextTime: "I will wrap up the Python video next time and hopefully move on to SQL."
     }
   ],
 
