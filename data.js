@@ -139,7 +139,7 @@ window.SITE = {
       course: "CS50: Introduction to Computer Science",
       workedOn: "I watched the video about debugging methods and how a compiler works in terms of the computer. I also started working on the topic for my final project, which will be a small Python project about machine learning.",
       challenge: "Finding the bugs inside the examples, and explaining how Clang differs from Make in the C language.",
-      score: null,         // TODO add your self-score — 100, 89, 79 or 69
+      score: 100,         // TODO add your self-score — 100, 89, 79 or 69
       scoreWhy: "The learning I got was pretty decent and I learned a lot of new ideas during the process. I also got my hands on the website and the final project topic for the first time.",
       teacherScore: null,  // fill in after checking ManageBac
       teacherNote: "",
@@ -151,7 +151,7 @@ window.SITE = {
       course: "CS50: Introduction to Computer Science",
       workedOn: "I moved on to the video about computer searching algorithms. I also finalised my CS50 final project topic, and all of the journal entries are now implemented on the website.",
       challenge: "Since we are at the start of this chapter, everything explained so far is still fairly easy.",
-      score: null,         // TODO add your self-score — 100, 89, 79 or 69
+      score: 100,         // TODO add your self-score — 100, 89, 79 or 69
       scoreWhy: "The learning was good and I learned about algorithm notations and sample code that I did not know about before. I also finished some of the to-dos from last time.",
       teacherScore: null,  // fill in after checking ManageBac
       teacherNote: "",
@@ -163,7 +163,7 @@ window.SITE = {
       course: "CS50: Introduction to Computer Science",
       workedOn: "I watched the video about how memory addresses and storage work inside programming languages and inside the computer itself. I also learned some more operators in C, and format specifiers such as %p.",
       challenge: "The difficulty is manageable, but it can be confusing to learn hexadecimal while also learning binary.",
-      score: null,         // TODO add your self-score — 100, 89, 79 or 69
+      score: 100,         // TODO add your self-score — 100, 89, 79 or 69
       scoreWhy: "The learning was good and I learned about memory and some more C knowledge that will help with my CS50 project. I also added some entries to my website.",
       teacherScore: null,  // fill in after checking ManageBac
       teacherNote: "",
@@ -175,7 +175,7 @@ window.SITE = {
       course: "CS50: Introduction to Computer Science",
       workedOn: "I watched the video about how strings, as a non-primitive data type, are stored in code. I also started learning about comparing string characters.",
       challenge: "Understanding and remembering the abbreviations used in the code, and making the website more interactive.",
-      score: null,         // TODO add your self-score — 100, 89, 79 or 69
+      score: 100,         // TODO add your self-score — 100, 89, 79 or 69
       scoreWhy: "The learning was good and I learned a lot about how strings work in C compared with the languages I already knew, like Java and Python. There is also actual progress on the website.",
       teacherScore: null,  // fill in after checking ManageBac
       teacherNote: "",
@@ -187,7 +187,7 @@ window.SITE = {
       course: "CS50: Introduction to Computer Science",
       workedOn: "I moved on to the next video, about Python and how higher-level languages like Python work compared with lower-level compiled languages like C. I also continued adding journal entries to the website.",
       challenge: "The main difficulty is remembering the different syntaxes from different languages, since I have just finished the videos for C.",
-      score: null,         // TODO add your self-score — 100, 89, 79 or 69
+      score: 100,         // TODO add your self-score — 100, 89, 79 or 69
       scoreWhy: "The learning was good, and I would consider today a day where I actually learned a lot, as I was just introduced to another programming language.",
       teacherScore: null,  // fill in after checking ManageBac
       teacherNote: "",
