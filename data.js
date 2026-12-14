@@ -66,8 +66,8 @@ window.SITE = {
       url: "https://cs50.harvard.edu/x/",
       approved: "2026-09-07",   // TODO change to the date your teacher approved it, if different
       status: "active",
-      progress: 72,             // TODO adjust if you're further along than I guessed
-      progressNote: "Week 7 of 10 — finished Python, started SQL",
+      progress: 80,             // TODO adjust if you're further along than I guessed
+      progressNote: "Week 8 of 10 — finished SQL, started artificial intelligence",
       why: "I had multiple things I wanted to work on, including preparing for the SAT, but I chose to improve my computer science skills."
       // completed: "2027-01-15",   <- add this line when you finish
     }
@@ -216,6 +216,18 @@ window.SITE = {
       teacherScore: null,  // fill in after checking ManageBac
       teacherNote: "",
       nextTime: "I will keep watching the videos, and I would also like to take on some practice questions related to the course."
+    },
+    {
+      week: 16,
+      date: "2026-12-14",
+      course: "CS50: Introduction to Computer Science",
+      workedOn: "After wrapping up the SQL video I started the video introducing artificial intelligence. It covered the basics of generative models, including visual and audio models, and introduced system prompts and parameters for large language models.",
+      challenge: "The hardest concept was understanding how decision making was implemented in earlier systems, like Pong on the Atari 2600 and other early video games.",
+      score: 100,
+      scoreWhy: "The learning was good and I made significant progress today.",
+      teacherScore: null,  // fill in after checking ManageBac
+      teacherNote: "",
+      nextTime: "I will wrap up the artificial intelligence video by next time, and hopefully watch some videos in my own free time."
     }
   ],
 
